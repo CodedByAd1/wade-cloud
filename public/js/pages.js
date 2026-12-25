@@ -43,7 +43,7 @@ export const PAGES = {
       <li>Sign-in codes and internet addresses are deleted within two days.</li>
     </ul>
     <h2>What stays in your browser</h2>
-    <p>Your name, your goal, your own numbers, a 20-year game in progress and the sound setting. Wade never sends these to the server. They stay after you sign out, so delete them if you share this device.</p>
+    <p>Your name, your goal, your own numbers, a 20-year game in progress and the sound settings. Wade never sends these to the server. They stay after you sign out, so delete them if you share this device.</p>
     <h2>Cookies</h2>
     <p>Wade only sets cookies it needs to work. One remembers your progress for a year after your last visit. One keeps you signed in for 90 days. Signing in with Google uses two more, for ten minutes at most.</p>
     <h2>Who else is involved</h2>

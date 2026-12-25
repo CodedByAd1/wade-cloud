@@ -6,7 +6,7 @@ import { WORDS } from './words.js';
 import { EXHIBITS } from './exhibits.js';
 import { DIVES } from './dives.js';
 import { coins, num, pct, range, shuffle } from './format.js';
-import { play, setSound, soundOn } from './sound.js';
+import { musicOn, play, setMusic, setSound, setUnder, soundOn } from './sound.js';
 import { createWorld } from './world.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -796,10 +796,11 @@ function words() {
 }
 
 // Sounds for everything that can be pressed or dragged
-const soundButton = $('#sound'), showSound = () => soundButton.setAttribute('aria-pressed', soundOn());
+const showSound = () => { $('#effects').checked = soundOn(); $('#music').checked = musicOn(); $('#sound').classList.toggle('silent', !soundOn() && !musicOn()); };
 document.addEventListener('click', (e) => { if (e.target.closest?.('button, a, input[type=radio], input[type=checkbox]')) play('tap'); }, true);
 document.addEventListener('input', ({ target: t }) => { if (t.type === 'range') play('tick', (t.value - t.min) / (t.max - t.min)); }, true);
-soundButton.addEventListener('click', () => { setSound(!soundOn()); showSound(); play('tap'); });
+$('#effects').addEventListener('change', (e) => { setSound(e.target.checked); showSound(); play('tap'); });
+$('#music').addEventListener('change', (e) => { setMusic(e.target.checked); showSound(); });
 showSound();
 
 // Definitions pop up next to the word
@@ -825,6 +826,7 @@ function route(first) {
   const [screen, name] = { floor: [floor, 'Trading floor'], [LIFE.id]: [life, LIFE.title], review: [review, 'Review'], words: [words, 'Word list'], account: [account, 'Your account'], you: [own, 'Your own numbers'], privacy: [page('privacy'), 'Privacy'], terms: [page('terms'), 'Terms'], credits: [page('credits'), 'Credits and sources'] }[id] ?? [];
   const map = !l && !screen, at = PLACES.some((p) => p.id === id) ? id : null;
   document.body.classList.toggle('map', map);
+  setUnder(under);
   world.goTo(at, { left: 0, top: 0, bottom: 0 }, false, under); // signs belong to the open island, so open it before filling it
   if (under) dive(l); else if (l) lesson(l); else (screen ?? home)();
   world.goTo(at, space(), first === true, under);

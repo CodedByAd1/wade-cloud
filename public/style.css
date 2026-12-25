@@ -28,7 +28,12 @@ a { color: var(--link); }
 .logo { font: 600 24px/1 var(--display); margin-right: auto; }
 #sound { display: grid; place-items: center; width: 36px; height: 36px; margin-left: 4px; padding: 0; border: 0; border-radius: 10px; background: none; color: #fff; cursor: pointer; transition: background-color .15s var(--ease); }
 #sound:hover { background: #ffffff1f; }
-#sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none; }
+#sound:not(.silent) .off, #sound.silent .on { display: none; }
+#sounds { position: fixed; inset: 76px auto auto 224px; margin: 0; width: 212px; padding: 8px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; box-shadow: 0 8px 28px #0a28335c; }
+#sounds label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; }
+#sounds label:hover { background: #ffffff1f; }
+#sounds input { width: 20px; height: 20px; margin: 0; accent-color: var(--gold); }
+#sounds :focus-visible { outline-color: #fff; box-shadow: none; }
 .bar nav { display: flex; gap: 4px; }
 .bar nav a { padding: 8px 12px; font-size: 16px; line-height: 20px; transition: background-color .15s var(--ease); }
 .bar nav a:hover { background: #ffffff1f; }
@@ -209,6 +214,7 @@ body:not(.map) #islands { display: none; }
   .bar nav { gap: 2px; }
   .bar nav a { padding: 8px 6px; }
   #sound { margin-left: 2px; }
+  #sounds { inset: 72px 12px auto auto; }
   @media (max-width: 380px) { .bar { padding: 0 4px 0 12px; } .logo { font-size: 20px; } .bar nav a { padding: 8px 4px; font-size: 15px; white-space: nowrap; } .home .pick span { font-size: 14px; } }
   .panel, .panel.fit, .home { left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: 20px 20px 0 0; }
   .panel { height: 56%; }

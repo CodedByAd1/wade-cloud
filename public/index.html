@@ -21,7 +21,7 @@
     <a href="#/words">Words</a>
     <a href="#/account" id="account">Sign in</a>
   </nav>
-  <button type="button" id="sound" aria-label="Sound" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15 9.5a4 4 0 0 1 0 5M17.8 7a8 8 0 0 1 0 10"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+  <button type="button" id="sound" aria-label="Sound" title="Sound" popovertarget="sounds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15 9.5a4 4 0 0 1 0 5M17.8 7a8 8 0 0 1 0 10"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
 </header>
 <main id="main"><section class="home"><p class="lead">Loading the islands</p></section></main>
 <nav id="islands" aria-label="Lessons"><ol></ol></nav>
@@ -34,6 +34,10 @@
 </footer>
 <div id="tip" role="status" hidden></div>
 <div id="word" popover></div>
+<div id="sounds" popover>
+  <label><input type="checkbox" id="effects"> Sound effects</label>
+  <label><input type="checkbox" id="music"> Music and sea</label>
+</div>
 <noscript>Wade needs JavaScript to run.</noscript>
 </body>
 </html>

@@ -99,7 +99,7 @@ A new real number in a lesson also needs a source in `public/js/pages.js`.
 | `public/js/kit.js`, `parts.js`, `props.js` | Shapes, materials and objects the exhibits are built from |
 | `public/js/land.js`, `deep.js` | The islands and plants, and the seabed |
 | `public/js/world.js` | Sea, sky, camera and clicking |
-| `public/js/sound.js`, `synth.js` | Sound effects, made in code |
+| `public/js/sound.js`, `synth.js` | Sound effects, sea and music, all made in code |
 | `public/js/main.js` | Panels, quizzes, dives, reviews, sign-in, the trading screen and the game |
 
 To add a lesson, add an entry to `lessons.js`, an exhibit with the same id to `exhibits2.js` and three puzzles to `dives.js`. Every lesson opens with a `guess`, which the learner checks on the 3D model before reading on. It also needs a decision in `life.js`, and `YEARS` there must match the number of decisions. `npm test` checks that the model shows the answer to every guess and that every puzzle can be solved.
