@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wade: learn money from zero</title>
+<meta name="description" content="A 3D world that teaches saving, shares, trading and options to people who have never studied finance.">
+<meta name="theme-color" content="#14323c">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="logo" href="#/">Wade</a>
+  <nav aria-label="Main">
+    <a href="#/">Map</a>
+    <a href="#/floor">Trade</a>
+    <a href="#/words">Words</a>
+    <a href="#/account" id="account">Sign in</a>
+  </nav>
+  <button type="button" id="sound" aria-label="Sound" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15 9.5a4 4 0 0 1 0 5M17.8 7a8 8 0 0 1 0 10"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+</header>
+<main id="main"><section class="home"><p class="lead">Loading the islands</p></section></main>
+<nav id="islands" aria-label="Lessons"><ol></ol></nav>
+<footer>
+  <span><span class="wide">Made-up companies and pretend money. </span>Not financial advice.</span>
+  <a href="#/privacy">Privacy</a>
+  <a href="#/terms">Terms</a>
+  <a class="wide" href="#/credits">Sources</a>
+  <a id="contact" hidden>Contact</a>
+</footer>
+<div id="tip" role="status" hidden></div>
+<div id="word" popover></div>
+<noscript>Wade needs JavaScript to run.</noscript>
+</body>
+</html>

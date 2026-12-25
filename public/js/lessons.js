@@ -1,0 +1,421 @@
+// Lesson text only, so the server can check lesson ids too. {word} or {shown text|word} links to words.js.
+// `show` lists the controls a step reveals; `set` puts the model into a state when the step opens.
+// `guess` opens the lesson. The learner picks an answer and then checks it on the model, by moving controls `to` these values
+// or by one `press` of these buttons. `clear` is an act that first puts back what an earlier visit changed.
+export const LESSONS = [
+  {
+    id: 'inflation', depth: 0.5, spot: [-30, 6], title: 'Why money shrinks',
+    guess: { q: 'Prices rise 6% a year. How many cups will the same jar buy in 20 years?', options: ['18 cups', '12 cups', '6 cups'], right: 2,
+      go: 'Drag the years to 20 and watch the table.', to: { years: 20 },
+      why: 'The jar still holds 100 coins, but a cup now costs 16. When prices creep up year after year, that is called {inflation}.' },
+    steps: [
+      { show: ['years'], set: { years: 0, rate: 6 }, text: 'You have 100 coins in a jar. Mira sells tea for 5 coins a cup, so today your jar buys 20 cups. Most years, prices creep up a little.' },
+      { show: ['years', 'rate'], set: { years: 20 }, text: 'Now change how fast prices rise. A small number does a lot of damage over 20 years.' },
+      { show: ['years', 'rate'], text: 'So cash in a jar is not standing still. It slowly buys less. That is why people look for ways to make money grow at least as fast as prices. The next islands show how.' },
+    ],
+    quiz: [
+      { q: 'Your savings grew 4% this year. Prices rose 6%. What can you buy now?', options: ['More than last year', 'The same as last year', 'Less than last year'], right: 2,
+        hint: 'Compare the two numbers. Which one grew faster?', why: 'You have more coins, but prices outran them. Your savings buy about 2% less than before.' },
+      { q: 'Is a jar of cash completely safe?', options: ['Yes, the number of coins never changes', 'No, it buys less as prices rise', 'Yes, as long as the jar is locked'], right: 1,
+        hint: 'Think about cups of tea, not coins.', why: 'The coins stay the same and the tea does not. Keeping cash has a cost, just a quiet one.' },
+    ],
+  },
+  {
+    id: 'budget', depth: 0.8, spot: [-14, 9], title: 'Where your money goes',
+    guess: { q: 'Lena wants three months of needs put aside, just in case. That takes her 15 months. If she spends 200 less on treats each month, how long will it take?', options: ['13 months', '11 months', '8 months'], right: 2,
+      go: 'Drag the treats down to 600 and read the time to save.', to: { wants: 600 },
+      why: 'She keeps 400 coins a month instead of 200, so she gets there almost twice as fast. A plan for where each coin goes is called a {budget}.' },
+    steps: [
+      { show: ['wants'], set: { income: 2000, needs: 1000, wants: 800 }, text: 'Lena earns 2,000 coins a month. They land in three jars. Needs are rent, food and bills. Treats are everything nice. Whatever is left is hers to keep, and right now that is 200 coins.' },
+      { show: ['needs', 'wants'], set: { needs: 1300, wants: 800 }, text: 'Her rent went up, and now she spends more than she earns. The missing coins turn into {debt}. Bring her back above zero.' },
+      { show: ['income', 'needs', 'wants'], set: { income: 2000, needs: 1000, wants: 600 }, text: 'This is a common starting point: half for needs, 30% for treats and 20% to keep. It is a rule of thumb, not a law. If your rent is high, start by keeping 5%.' },
+      { show: ['income', 'needs', 'wants'], text: 'Keeping comes before investing. You cannot grow money you have already spent. Move the coins to the gold jar on payday, before you can miss them.' },
+    ],
+    quiz: [
+      { q: 'You get a raise of 200 coins a month. Which choice makes your future easier?', options: ['Spend all of it, you earned it', 'Keep part of it before you get used to it', 'Wait and see what is left each month'], right: 1,
+        hint: 'What usually happens to money with no plan?', why: 'You never miss money you never got used to. Keeping half of every raise still leaves you a better life now.' },
+      { q: 'You earn 2,000 and spend 2,100 every month. What do you have after a year?', options: ['1,200 coins of debt, plus interest', '100 coins of debt', 'Nothing, it evens out'], right: 0,
+        hint: 'How many months are in a year?', why: 'You are 100 coins short twelve times. Lenders then charge interest on top.' },
+    ],
+  },
+  {
+    id: 'saving', depth: 1, spot: [2, 6], title: 'How savings snowball',
+    guess: { q: 'You pay in 50 coins a month for 30 years. That is 18,000 coins of your own. At 7% interest a year, how big is the pile at the end?', options: ['About 23,000 coins', 'About 38,000 coins', 'About 61,000 coins'], right: 2,
+      go: 'Drag the years to 30 and watch the stacks.', to: { years: 30 },
+      why: 'Blue coins are the 18,000 you paid in. Gold coins are growth, and by now there are more than twice as many.' },
+    steps: [
+      { show: ['years'], set: { owe: false, monthly: 50, rate: 7, years: 5 }, text: 'You put 50 coins in the bank every month. The bank lends your money to other people and pays you for it. That payment is called {interest}. Each stack around the bank is one year.' },
+      { show: ['years', 'monthly', 'rate'], set: { owe: false, years: 20 }, text: 'The gold earns interest too, and that interest earns more. This is called {compound interest}. Drag the years back and find the year gold overtakes blue.' },
+      { show: ['years', 'monthly'], set: { owe: false, monthly: 100, years: 10, rate: 7 }, text: 'Time beats amount. This is 100 coins a month for 10 years. Now try 50 coins a month for 20 years. You pay in exactly the same, 12,000 coins. Which one ends taller?' },
+      { show: ['pay', 'cardRate'], set: { owe: true, pay: 55, cardRate: 30 }, text: 'It works against you when you borrow. This is 2,000 coins owed on a {credit card} at 30% a year. Each stack is what you still owe. Pay 55 a month and see how long it takes. Then try 50.' },
+      { show: ['pay', 'cardRate'], set: { owe: true }, text: 'Clearing a 30% debt saves you 30% a year for certain. No investment can promise that. So clear expensive debt first, then save, then invest.' },
+    ],
+    quiz: [
+      { q: 'You owe 1,000 coins at 30% interest and you have 1,000 spare coins. What usually makes sense first?', options: ['Invest the coins', 'Pay off the debt', 'Keep the coins in a jar'], right: 1,
+        hint: 'Which choice is certain to save you 30% a year?', why: 'Paying it off stops a certain 30% yearly cost. Investing might earn less, or lose money.' },
+      { q: 'Why does the gold part grow faster in later years?', options: ['The bank gets kinder', 'You pay in more each year', 'Interest is earning its own interest'], right: 2,
+        hint: 'Your monthly amount never changed. What did?', why: 'Every bit of interest joins the pile and starts earning too. The longer you leave it, the steeper it gets.' },
+    ],
+  },
+  {
+    id: 'insurance', depth: 1.5, spot: [18, 9], title: 'Sharing bad luck',
+    guess: { q: 'Say all forty houses share the cost of every fire. What would each one pay a year?', options: ['About 40 coins', 'About 150 coins', 'About 400 coins'], right: 0,
+      go: 'Tick the box to share the risk, then read the yearly cost with the pot.', to: { join: true },
+      why: 'One or two fires a year, split forty ways, is about 30 coins a house, plus a little for running the pot. Paying a small fee to be safe from a big loss is called {insurance}. The fee is the {premium}.' },
+    steps: [
+      { show: ['join'], set: { join: false, risk: 3 }, text: 'Forty houses, and yours has the gold roof. In a normal year one or two burn down, and nobody knows which. Rebuilding one costs 1,000 coins.' },
+      { show: ['year', 'ten'], set: { join: false }, text: 'Is the fee worth it? Try some years without the pot. Most years you pay nothing. Then one year you pay everything. Let ten years pass at once and watch the cost with no pot.' },
+      { show: ['year', 'ten', 'join'], set: { join: true }, text: 'Now share the risk again. Every house pays its premium each year, and when a house burns, the pot rebuilds it.' },
+      { show: ['ten', 'join', 'risk'], text: 'Over many years the fees add up to a little more than the average loss. The extra pays for running the pot. So on average you lose a little, and in return one bad day cannot ruin you.' },
+      { show: ['ten', 'join', 'risk'], text: 'So insure what you could not afford to replace: your home, your health, your income if a family lives on it. Skip it for things you could simply buy again, like a pair of headphones.' },
+    ],
+    quiz: [
+      { q: 'You paid for home insurance for ten years and never had a fire. Was the money wasted?', options: ['Yes, you got nothing for it', 'No, you were protected the whole time', 'No, you will get it all back'], right: 1,
+        hint: 'What would one fire have cost you?', why: 'You paid to remove a risk you could not afford. Most home insurance never pays you back, and that is fine.' },
+      { q: 'Which of these is most worth insuring?', options: ['A 20-coin umbrella', 'Your health', 'A 60-coin toaster'], right: 1,
+        hint: 'Which one could cost more than you have?', why: 'A hospital bill can wipe out years of savings. An umbrella cannot.' },
+    ],
+  },
+  {
+    id: 'shares', depth: 2, spot: [33, 5], title: 'Owning a slice',
+    guess: { q: 'You buy 10 of the 100 shares. This year the shop makes 100 coins of profit, and Mira hands out half of it. How much is yours?', options: ['5 coins', '10 coins', '50 coins'], right: 0,
+      go: 'Click ten blocks of her shop to buy them, or use the slider.', to: { own: 10 },
+      why: 'Half the profit is 50 coins, and you own a tenth of the shop. A payment like this is called a {dividend}, and you keep the shares.' },
+    steps: [
+      { show: ['own'], set: { own: 0, profit: 100 }, text: 'Mira wants to open a second tea shop but does not have the money. So she cuts her business into 100 equal pieces, called {shares|share}, and sells some of them for 10 coins each.' },
+      { show: ['own', 'profit'], set: { own: 10 }, text: 'Owners gain in two ways. The business can hand out part of its {profit}. And if it does well, other people may pay more for your shares. Raise the profit and see both.' },
+      { show: ['own', 'profit'], set: { profit: -100 }, text: 'It goes the other way too. Mira is losing money here. There is no dividend, and your shares sell for less than you paid. The price can fall to nothing, but you cannot lose more than you put in.' },
+    ],
+    quiz: [
+      { q: 'You own 10 of 100 shares. Mira hands out 200 coins of profit. How much is yours?', options: ['10 coins', '20 coins', '200 coins'], right: 1,
+        hint: 'What part of the business do you own?', why: 'You own 10 out of 100, which is 10%. And 10% of 200 is 20 coins.' },
+      { q: 'The business closes, still owing money. What is the most you can lose as a shareholder?', options: ['Nothing', 'What you paid for your shares', 'Your share of everything it owes'], right: 1,
+        hint: 'Nobody can knock on a shareholder’s door for the company’s bills.', why: 'Your shares can become worthless, but the company’s debts are not yours. This is called limited liability.' },
+    ],
+  },
+  {
+    id: 'prices', depth: 3, spot: [35, -12], title: 'Why prices move',
+    guess: { q: 'Mira is about to report record sales, and everybody already knows it. What will the price do when the news comes out?', options: ['It jumps', 'It hardly moves', 'It falls by half'], right: 1,
+      go: 'Send the good news and watch the balloon.', press: ['good'],
+      why: 'The people who cared had already bought. A price moves when something surprises people, and this did not.' },
+    steps: [
+      { show: ['good'], set: { known: true }, text: 'Every trade needs two people: one who wants to buy and one who wants to sell. Green people want to buy Mira’s shares. Red people want to sell. The balloon is the price.' },
+      { show: ['good', 'bad', 'quiet'], set: { known: false }, text: 'This time nobody saw it coming. Send the good news again. Buyers outnumber sellers and have to offer more, so the price rises. With bad news it goes the other way.' },
+      { show: ['known', 'good', 'bad', 'quiet'], set: { known: false }, text: 'So a price is not a score for how good a company is. It is the point where buyers and sellers agree right now. It jumps when something surprises them.' },
+    ],
+    quiz: [
+      { q: 'A company reports its best profit ever, and the share price falls. How can that be?', options: ['The market is broken', 'People had expected even more', 'Profit has nothing to do with price'], right: 1,
+        hint: 'Remember the balloon when everyone already knew.', why: 'The hope was already in the price. The result was good, but less good than people had paid for.' },
+      { q: 'A share costs 120 coins today. What does that tell you?', options: ['Buyers and sellers last agreed on 120', 'The company is worth 120 for certain', 'It will be higher tomorrow'], right: 0,
+        hint: 'What had to happen for that number to appear?', why: 'A price is the last deal two people made. It is a fact about the past, not a promise.' },
+    ],
+  },
+  {
+    id: 'orders', depth: 4, spot: [19, -9], title: 'Placing an order',
+    guess: { q: 'The cheapest seller asks 101 coins. You buy 20 shares at once, whatever they cost. What do you pay on average?', options: ['101 coins, the price you saw', 'A little over 102 coins', '98 coins, for buying so many'], right: 1,
+      go: 'Drag the amount to 20. Gold crates are the ones you would take.', to: { qty: 20 }, clear: 'refill',
+      why: 'Only 4 shares are for sale at 101. After those you take the next cheapest, and the next. An order that says “fill me now, at whatever price” is a {market order}.' },
+    steps: [
+      { show: ['qty'], set: { type: 'market', side: 'buy', qty: 1 }, text: 'Shares change hands on an {exchange}. It keeps a list of what people will pay and what they will accept, called the {order book}. Each crate is one share. Green crates are buyers waiting. Red crates are sellers waiting.' },
+      { show: [], set: { qty: 0 }, text: 'Look at the gap in the middle. It is called the {spread}, and it is a hidden cost: if you buy and sell straight away, you lose the gap.' },
+      { show: ['side', 'qty', 'place', 'refill'], set: { type: 'market', qty: 6 }, text: 'Now place an order yourself. A market order is quick, but a big one pushes the price against you. Place a few and see what is left of the book.' },
+      { show: ['side', 'qty', 'limit', 'place', 'refill'], set: { type: 'limit', side: 'buy', limit: 101, qty: 12 }, text: 'A {limit order} says “this price or better”. You are safe from a bad price, but you may wait forever. Whatever cannot be filled joins the queue as your own gold crates.' },
+    ],
+    quiz: [
+      { q: 'You want a share, but only if it costs 98 or less. Which order do you use?', options: ['A market order', 'A limit order at 98', 'Either order works'], right: 1,
+        hint: 'Which one lets you name a price?', why: 'A limit order never pays more than you said. The catch is that it may never be filled.' },
+      { q: 'You buy at 101 and sell straight away at 99. The market did not move. Where did 2 coins go?', options: ['To the spread', 'To tax', 'To the company'], right: 0,
+        hint: 'Look at the gap between red and green.', why: 'You bought from the cheapest seller and sold to the highest buyer. The gap between them was your cost.' },
+    ],
+  },
+  {
+    id: 'charts', depth: 5, spot: [3, -12], title: 'Reading a chart',
+    guess: { q: 'Look at the ups and downs. What do you think made this chart?', options: ['News about a company', 'Big investors buying and selling', 'Random numbers'], right: 2,
+      go: 'Press the button and look at the new chart.', press: ['redraw'],
+      why: 'There is no company here. Redraw it as often as you like and new “patterns” appear. A chart shows what happened. It does not know what comes next.' },
+    steps: [
+      { show: ['redraw'], set: { view: 'many' }, text: 'A chart is just the price over time. Higher is more expensive. Further right is later. Each shape is one day and is called a {candlestick}.' },
+      { show: ['open', 'close', 'high', 'low'], set: { view: 'one', open: 95, close: 110, high: 114, low: 90 }, text: 'Here is one day up close. The thick body runs from the first price of the day, the open, to the last price, the close. The thin lines reach the highest and lowest prices.' },
+      { show: ['open', 'close', 'high', 'low'], set: { view: 'one' }, text: 'Green means it closed higher than it opened. Red means it closed lower. Drag the close below the open and watch it flip.' },
+      { show: ['redraw'], set: { view: 'many' }, text: 'Back to 40 days. Click any candle to read its day in words. Can you find the day with the widest swing?' },
+    ],
+    quiz: [
+      { q: 'A candle has a long thin line below a small body. What happened that day?', options: ['It fell a long way, then recovered', 'It only went up', 'Nobody traded'], right: 0,
+        hint: 'The bottom of the thin line is the lowest price of the day.', why: 'The price dropped deep during the day, but buyers pulled it back before the close.' },
+      { q: 'A chart has risen for ten days in a row. What happens tomorrow?', options: ['It rises, because it is on a run', 'It falls, because it has to', 'The chart cannot tell you'], right: 2,
+        hint: 'Remember what this chart was made of.', why: 'Random numbers make long runs too. A streak alone is not a reason to buy or sell.' },
+    ],
+  },
+  {
+    id: 'baskets', depth: 6, spot: [-13, -9], title: 'Don’t bet on one shop',
+    guess: { q: 'In the very worst of these years, your one company lost nearly everything. What if you spread the 100 coins over 30 companies?', options: ['The worst year is just as bad', 'The worst year loses about a third', 'You never lose money'], right: 1,
+      go: 'Drag the companies up to 30 and read the worst year.', to: { n: 30 },
+      why: 'One disaster hardly hurts when you own 30. This is {diversification}, the closest thing to a free lunch in finance.' },
+    steps: [
+      { show: ['n'], set: { n: 1 }, text: 'Put 100 coins into one company for a year. The coins behind the plants show 200 ways that year could go. Red ones lost money, green ones gained.' },
+      { show: ['n', 'again'], text: 'Move the slider back and forth and watch the coins pull in towards the middle. At 30, look at the plants: some shrivelled, and you are fine.' },
+      { show: ['n', 'again'], set: { n: 30 }, text: 'It does not remove all risk. When the whole economy struggles, nearly everything falls together. That is why the pile never becomes a single stack, however many you own.' },
+      { show: ['n', 'again'], text: 'You do not have to choose 30 companies yourself. An {index fund} buys a small piece of hundreds of them in one go, usually for a very low fee.' },
+    ],
+    quiz: [
+      { q: 'What does owning 30 companies instead of 1 mostly protect you from?', options: ['One company failing', 'The whole market falling', 'Inflation'], right: 0,
+        hint: 'Which danger is different for each plant?', why: 'One company’s trouble gets watered down. A fall in the whole market still reaches you.' },
+      { q: 'You own shares in ten different airlines. Are you well spread out?', options: ['Yes, ten is plenty', 'No, the same thing can hurt all ten', 'Yes, if they are in different countries'], right: 1,
+        hint: 'What happens to all of them when fuel gets expensive?', why: 'Things that fall together do not protect each other. Spread across different kinds of business too.' },
+    ],
+  },
+  {
+    id: 'mind', depth: 7, spot: [-29, -12], title: 'The enemy in the mirror',
+    guess: { q: 'You sit still the whole time and never sell. What are your 100 coins worth after the five years?', options: ['About 60 coins', 'About 100 coins', 'About 130 coins'], right: 2,
+      go: 'Press the button and watch the whole ride.', press: ['end'], clear: 'first',
+      why: 'On the way it fell 41% from its highest point, and it still came back. That only helped people who stayed in.' },
+    steps: [
+      { show: ['end'], set: { board: true }, text: 'You put 100 coins into a fund that owns hundreds of companies. It is a good, dull choice. Somewhere in the next five years, it crashes hard.' },
+      { show: ['next', 'sell', 'buy', 'again'], text: 'Now it is your turn. Start a new ride and go three months at a time. You may sell whenever you like, and buy back in whenever you like. Notice what you feel like doing on the way down.' },
+      { show: ['next', 'sell', 'buy', 'end', 'again'], text: 'For most people a loss hurts about twice as much as the same gain feels good. This is called {loss aversion}. It pushes people to sell near the bottom, which turns a fall on paper into a real loss.' },
+      { show: ['next', 'sell', 'buy', 'end', 'again'], text: 'Start a few new rides. Try to beat the person who never touches it. You must be right twice: when to get out, and when to get back in.' },
+      { show: ['next', 'sell', 'buy', 'end', 'again'], text: 'Not every ride has a happy ending. A single company can fall and never come back. But for a wide mix of companies and many years to spare, sitting still has usually been the harder and better choice.' },
+    ],
+    quiz: [
+      { q: 'Your wide index fund falls 25%. You need the money in 20 years. What is usually the mistake?', options: ['Doing nothing', 'Selling everything until it feels safe', 'Carrying on with your monthly amount'], right: 1,
+        hint: 'When does it feel safe again: before the climb or after it?', why: 'By the time it feels safe, prices have usually climbed back. You sold low and buy back high.' },
+      { q: 'Everyone at work is making money on one share. You feel you must buy today. What is that feeling worth?', options: ['It is a good sign, crowds are usually right', 'Nothing. It tells you about you, not the share', 'It means the price will rise tomorrow'], right: 1,
+        hint: 'By the time everyone knows, what has already happened to the price?', why: 'The fear of missing out, or FOMO, is strongest after a price has already jumped. Wait a week and look again.' },
+    ],
+  },
+  {
+    id: 'bonds', depth: 8, spot: [-31, -30], title: 'Lending instead of owning',
+    guess: { q: 'Then new bonds start paying 8%. You want to sell your old one, with ten years left. What will people pay for it?', options: ['About 80 coins', '100 coins, as promised', 'About 125 coins'], right: 0,
+      go: 'Drag the interest rate to 8% and watch the seesaw.', to: { rate: 8 },
+      why: 'Nobody pays full price for 5 coins a year when new bonds pay 8. So your old bond has to be cheaper.' },
+    steps: [
+      { show: ['rate'], set: { rate: 5, years: 10 }, text: 'Instead of buying part of a business, you can lend it money. A {bond} is a written promise. You lend 100 coins, get 5 coins every year, and get your 100 back at the end.' },
+      { show: ['rate'], text: 'It works the other way too. Drag the rate below 5% and people pay extra for your old bond. When one end of the seesaw rises, the other falls.' },
+      { show: ['rate', 'years'], set: { rate: 8 }, text: 'The longer a bond has left, the harder it swings. Compare 1 year with 30 years at the same 8% rate.' },
+      { show: ['rate', 'years'], text: 'If you keep the bond to the end and the borrower pays, you still get your 100 back. The price only matters if you sell early. The bigger danger is a borrower who cannot pay, called a {default}.' },
+    ],
+    quiz: [
+      { q: 'You hold a bond paying 5%. New bonds now pay 7%. If you sell yours today, you get', options: ['more than 100 coins', 'exactly 100 coins', 'less than 100 coins'], right: 2,
+        hint: 'Would you pay full price for the one that pays less?', why: 'Buyers can get 7% elsewhere, so yours must be cheaper to tempt them.' },
+      { q: 'How is a bond different from a share?', options: ['A bond is a loan, a share is a piece of the business', 'They are two names for the same thing', 'A bond can never lose money'], right: 0,
+        hint: 'Which one makes you an owner?', why: 'Bondholders are owed fixed payments. Shareholders own what is left, which may be a lot or nothing.' },
+    ],
+  },
+  {
+    id: 'costs', depth: 9, spot: [-15, -25.4], title: 'What you get to keep',
+    guess: { q: 'Now a fund charges 1.5% a year. How much of that pot is gone after 30 years?', options: ['About 150 coins', 'About 450 coins', 'About 3,700 coins'], right: 2,
+      go: 'Drag the fee to 1.5% and read what is gone.', to: { fee: 1.5 },
+      why: 'The fee comes every year, and each coin it takes stops growing for you. Funds call it the {expense ratio}.' },
+    steps: [
+      { show: ['fee'], set: { years: 30, fee: 0, tax: 0, yearly: false }, text: 'You invest 1,000 coins and they grow 8% a year. Each stack is one year. After 30 years you have about 10,000 coins, as long as nobody else takes a share.' },
+      { show: ['years', 'fee'], set: { fee: 1.5 }, text: 'The grey coins are what the fee cost you, including the growth they would have earned. Slide it down to 0.1%, which is about what a cheap index fund charges, and compare the gold.' },
+      { show: ['years', 'fee', 'tax'], set: { fee: 0.1, tax: 15 }, text: 'When you sell for more than you paid, most countries tax the gain. This is {capital gains tax}. Red coins go to the government. The tax waits until you sell.' },
+      { show: ['years', 'fee', 'tax', 'yearly'], set: { yearly: true }, text: 'This person sells and buys again every year, so tax is taken every year. Those coins never get to grow. Untick the box to see what patience is worth. Many countries also charge less tax if you hold for longer.' },
+    ],
+    quiz: [
+      { q: 'Two funds own the same companies. One charges 0.1% a year, the other 1.5%. Which will probably leave you with more?', options: ['The 1.5% fund, you get what you pay for', 'The 0.1% fund', 'They will end the same'], right: 1,
+        hint: 'They own the same things. What is the only difference?', why: 'Same companies, same growth before costs. The only thing the higher fee buys is a smaller pot.' },
+      { q: 'You bought at 100 and the price is now 150. You have not sold. In most countries, how much capital gains tax do you owe today?', options: ['Tax on 150', 'Tax on 50', 'None yet'], right: 2,
+        hint: 'What has to happen before a gain is real?', why: 'The tax usually comes when you sell. Until then the whole 150 keeps working for you.' },
+    ],
+  },
+  {
+    id: 'traps', depth: 10, spot: [1, -30], title: 'Spotting a trap',
+    guess: { q: 'Crate 1 says: “Guaranteed 5% profit every month. No risk.” Its members really do get paid. Where does that money come from?', options: ['From clever trading', 'From new members who join', 'From a bank loan'], right: 1,
+      go: 'Read the label below and decide. The crate opens when you choose.', press: ['trust', 'walk'],
+      why: 'Early members are paid with the coins of later ones. When no new ones come, the money is gone. Nobody can guarantee 5% a month.' },
+    steps: [
+      { show: ['trust', 'walk'], set: { offer: 1 }, text: 'Where there is money, people try to take yours. Six offers have washed ashore, and some of them are traps.' },
+      { show: ['offer', 'trust', 'walk'], set: { offer: 2 }, text: 'Five crates are left. Most traps share three signs. They promise a high return with no risk. They rush you. Or they ask for a password or a code. One sign is enough to walk away.' },
+      { show: ['offer', 'trust', 'walk'], text: 'The other danger is inside your own head. Buying because everyone is excited, or selling in a panic after a fall, loses money without any scammer. Decide your plan on a calm day.' },
+    ],
+    quiz: [
+      { q: 'Someone guarantees 5% a month with no risk. What is the right answer?', options: ['Try a small amount first', 'Walk away', 'Ask for 6%'], right: 1,
+        hint: 'What would 5% a month add up to in a year?', why: 'That is 80% a year. Nobody can guarantee it. Small early payouts are often part of the trap.' },
+      { q: 'Your “bank” calls and asks for the code it just texted you. You should', options: ['read it out, they are the bank', 'hang up and call the number on your card', 'text it back to them'], right: 1,
+        hint: 'Who would need your code if the bank already sent it?', why: 'A real bank never needs your code. Hang up and call a number you already trust.' },
+    ],
+  },
+  {
+    id: 'forex', depth: 14, spot: [41, -47], title: 'Swapping currencies',
+    guess: { q: 'A few months later one coin buys 125 shells, and you swap back. How many coins do you get?', options: ['800 coins', '1,000 coins', '1,250 coins'], right: 0,
+      go: 'Drag the later rate to 125 and watch the coins you get back.', to: { later: 125 },
+      why: 'The coin got stronger, so your shells buy fewer of them. You spent nothing and still lost a fifth.' },
+    steps: [
+      { show: ['later'], set: { now: 100, later: 100, cut: 0 }, text: 'Across the water people pay with shells. The {exchange rate} says how many shells one coin buys. Today it is 100. You swap 1,000 coins and hold 100,000 shells.' },
+      { show: ['later'], text: 'Now move the later rate the other way. When a coin buys fewer shells, the coin got weaker, and you come home with more coins than you took.' },
+      { show: ['later', 'cut'], set: { later: 100, cut: 3 }, text: 'The money changer keeps a slice both ways. The rate did not move, and you still lost. Airport desks and some cards are the worst. Compare what you actually receive, not the advertised “no fee”.' },
+      { show: ['now', 'later'], set: { now: 100, later: 80, cut: 0 }, text: 'Here your own coin got weaker. A phone made abroad now costs more coins. But shops on your island sell more to visitors, because everything looks cheap to them. A weak coin is not simply bad.' },
+      { show: ['now', 'later', 'cut'], text: 'Some people bet on these moves for a living. That is the {forex} market. A currency has no profit to share, so one trader’s gain is another’s loss, minus the slice the middleman keeps.' },
+    ],
+    quiz: [
+      { q: 'Last year 1 coin bought 100 shells. Now it buys 120. What happened to the coin?', options: ['It got stronger', 'It got weaker', 'Nothing, only the shell changed'], right: 0,
+        hint: 'Does one coin buy more or less than before?', why: 'One coin now buys more shells. A holiday on the shell island just got cheaper for you.' },
+      { q: 'A foreign share rises 10%, but that country’s money falls 10% against yours. Roughly what did you make?', options: ['About 10%', 'About 20%', 'About nothing'], right: 2,
+        hint: 'You must swap the money back before you can spend it at home.', why: 'The gain and the currency loss nearly cancel. In fact 1.10 × 0.90 is 0.99, so you lost 1%.' },
+    ],
+  },
+  {
+    id: 'books', depth: 15, spot: [22, -53], title: 'Reading the books',
+    guess: { q: 'She makes a profit of 1,284 coins a month. Then she sells a third fewer cups, 1,000 instead of 1,500. What happens to the profit?', options: ['It falls by a third', 'It falls by half', 'It disappears'], right: 2,
+      go: 'Drag the cups down to 1,000 and watch the last bar.', to: { cups: 1000 },
+      why: 'Rent and wages cost the same on a quiet day, so a smaller crowd can eat the whole profit. The point where nothing is left is called the {break-even point}.' },
+    steps: [
+      { show: ['cups'], set: { page: 'profit', cups: 1500, price: 5, loan: 5000, fall: 0 }, text: 'Every listed company must open its books. This page is Mira’s {income statement}. Sales come in on the left, each cost takes a bite, and what is left on the right is {profit}.' },
+      { show: ['cups', 'price'], set: { cups: 1000 }, text: 'Now change the price of a cup and watch her break-even point move. Below it, every month costs her money.' },
+      { show: ['loan'], set: { page: 'owns', loan: 5000 }, text: 'The second page is the {balance sheet}. On the left is everything the business owns. On the right is who paid for it: the bank, or Mira. Her part is called {equity}.' },
+      { show: ['loan', 'fall'], set: { page: 'owns', loan: 10000, fall: 30 }, text: 'She borrowed more, and then the shop lost value. The loan does not shrink. Her part does. This is why people check how much {debt} a company carries before buying its shares.' },
+      { show: ['cups', 'price', 'loan'], set: { page: 'profit', cups: 1500, price: 5, loan: 5000, fall: 0 }, text: 'A third page, {cash flow}, tracks when money really arrives. A company can report a profit and still run out of cash if its customers pay late. Read all three pages together.' },
+    ],
+    quiz: [
+      { q: 'A company’s sales doubled and its profit fell. What does that tell you?', options: ['It is doing great', 'Its costs grew faster than its sales', 'The numbers must be wrong'], right: 1,
+        hint: 'Sales come in. What takes the bites?', why: 'Sales are the top of the page and profit is the bottom. Growing by selling at a loss is easy.' },
+      { q: 'A business owns things worth 15,000 and owes 10,000. How much belongs to the owners?', options: ['5,000', '15,000', '25,000'], right: 0,
+        hint: 'Who gets paid first if it closes?', why: 'The lenders have the first claim on 10,000. The owners’ part, the equity, is the 5,000 left over.' },
+    ],
+  },
+  {
+    id: 'crypto', depth: 16, spot: [3, -47], title: 'Inside a blockchain',
+    guess: { q: 'Somebody secretly changes one old payment in block 2. Which blocks stop fitting?', options: ['Only block 2', 'Blocks 2 and 3', 'Block 2 and every block after it'], right: 2,
+      go: 'Change the old payment and watch the chain.', press: ['change'], clear: 'undo',
+      why: 'Each block also stores the fingerprint of the block before it. Change one, and every later block points at something that is no longer there.' },
+    steps: [
+      { show: ['change'], set: { view: 'chain', block: 2, fall: 50 }, text: 'A {blockchain} is a list of payments that thousands of computers each keep a copy of. Payments are packed into blocks. The short code above a block is its fingerprint, made from everything inside it.' },
+      { show: ['block', 'change', 'redo', 'undo'], set: { view: 'chain' }, text: 'Can you hide a change? Redo the work on the broken block, then on the next one, and so on. On a real network each redo takes huge computing power, and everyone else is already adding new blocks.' },
+      { show: ['fall'], set: { view: 'swing', fall: 50 }, text: 'So the list is hard to fake. That says nothing about the price. A {cryptocurrency} has no shop, no rent and no profit behind it. It is worth what the next person will pay, so it swings hard. Try a 75% fall. Bitcoin has had several.' },
+      { show: ['fall'], text: 'If you still want some, treat it as money you could lose completely. Lose your {private key} and your coins are gone. Send them to the wrong address, or to a thief, and no bank can bring them back.' },
+    ],
+    quiz: [
+      { q: 'Why is an old payment on a big blockchain hard to change?', options: ['A company guards it', 'Every later block would stop matching, on thousands of copies', 'It is kept secret'], right: 1,
+        hint: 'What did you see happen to the blocks after the one you changed?', why: 'Each block carries the fingerprint of the one before. Change one and all the later ones break, where everybody can see it.' },
+      { q: 'A coin falls 80%. How much must it rise to get back to where it was?', options: ['80%', '160%', '400%'], right: 2,
+        hint: 'Start with 100. What is left? How many times does that fit into 100?', why: '100 falls to 20. To get from 20 back to 100 it must become five times bigger, which is a rise of 400%.' },
+    ],
+  },
+  {
+    id: 'worth', depth: 20, spot: [-16, -53], title: 'Pricing a company',
+    guess: { q: 'This company earns 5 coins a share. If that grows 6% a year, a share is worth about 98 coins. What if it grows 10% a year?', options: ['About 102 coins', 'About 110 coins', 'About 132 coins'], right: 2,
+      go: 'Drag the growth to 10% and read your estimate.', to: { growth: 10 },
+      why: 'A little more growth, and the value jumps by a third. Small changes pile up over the years, so a valuation is only as good as its guesses.' },
+    steps: [
+      { show: ['growth'], set: { price: 100, profit: 5, growth: 6, discount: 9 }, text: 'A share is a slice of every profit the company will ever make. Add up those future years and you have an estimate of what it is worth. Each stack here is one year of profit per share.' },
+      { show: ['price', 'profit'], set: { growth: 6 }, text: 'Is 100 coins a fair price for this share? There is a quick check. Divide the price by a year’s profit per share. This is the {P/E ratio}: how many years of today’s profit you are paying for.' },
+      { show: ['growth', 'discount'], text: 'Coins in ten years are worth less to you than coins today, because today’s coins could be growing meanwhile. The pale part of each stack is what the waiting costs. This is {discounting}.' },
+      { show: ['price', 'profit', 'growth', 'discount'], text: 'Add up all the solid gold, plus everything after year ten, and you have your own estimate to hold against the price. Change one number at a time and see which one matters most.' },
+    ],
+    quiz: [
+      { q: 'Share A has a P/E of 40 and share B has a P/E of 10. What does that suggest?', options: ['B is always the better buy', 'People expect A’s profit to grow more', 'A earns four times as much'], right: 1,
+        hint: 'Why would anyone pay for 40 years of today’s profit?', why: 'Buyers pay more for each coin of profit when they expect more profit later. They may be wrong.' },
+      { q: 'You need a higher return to feel comfortable, so you raise the discount rate. Your estimate of value', options: ['goes up', 'goes down', 'stays the same'], right: 1,
+        hint: 'What happens to the pale part of each stack?', why: 'Future coins shrink more, so the total is smaller. The riskier it feels, the less you should pay.' },
+    ],
+  },
+  {
+    id: 'leverage', depth: 25, spot: [-36, -47], title: 'Borrowing to bet',
+    guess: { q: 'You have 100 coins and borrow 400 more, so you hold 500 coins of shares. The price falls 10%. How much of your 100 is left?', options: ['90 coins', '50 coins', '10 coins'], right: 1,
+      go: 'Drag the price down to −10% and watch the gold blocks.', to: { move: -10 },
+      why: '10% of 500 is 50, and the whole loss is yours. The grey blocks never shrink. You owe them whatever happens.' },
+    steps: [
+      { show: ['move'], set: { side: 'long', times: 5, move: 0 }, text: 'A broker can lend you money, so you can make a bigger bet. This is {leverage}. Gold blocks are yours. Grey blocks are owed to the broker.' },
+      { show: ['times', 'move'], set: { side: 'long', times: 3, move: 0 }, text: 'It works in both directions. With 3 times leverage, a 10% rise earns you 30%, and a 10% fall costs you 30%. Try it with more and with less.' },
+      { show: ['times', 'move'], set: { side: 'long', times: 5, move: -12 }, text: 'When your gold gets too thin, the broker asks for more money. That is a {margin call}. If you cannot pay quickly, it sells everything, often at the worst moment. Being right later does not help.' },
+      { show: ['times', 'move'], set: { side: 'short', times: 1, move: 0 }, text: 'You can also bet on a fall. Borrow a share, sell it, and buy it back later for less. This is {short selling}. A price can only fall to zero, but it can rise without limit, and so can your loss.' },
+    ],
+    quiz: [
+      { q: 'You use 5 times leverage and the price falls 20%. What is left of your 100 coins?', options: ['80 coins', '20 coins', 'Nothing'], right: 2,
+        hint: 'Multiply the fall by the leverage.', why: '5 times 20% is 100%. A fall that costs others a fifth takes everything you had.' },
+      { q: 'Why can short selling lose more than you put in?', options: ['Brokers charge a lot', 'There is no limit on how high a price can go', 'Shares pay dividends'], right: 1,
+        hint: 'You must buy the share back, whatever it costs.', why: 'If a share goes from 100 to 500, you still have to return it. You pay 500 for something you sold at 100.' },
+    ],
+  },
+  {
+    id: 'futures', depth: 28, spot: [-33, -68], title: 'Futures: a deal for later',
+    guess: { q: 'If tea sells for 100 a sack, the farmer makes 3,000 coins. What if the price drops to 60?', options: ['He still makes 1,800 coins', 'He breaks even', 'He loses 1,000 coins'], right: 2,
+      go: 'Drag the harvest price down to 60 and read the farmer’s profit.', to: { price: 60 },
+      why: 'Every sack costs him 70 to grow, whatever it sells for. He can work all year and still lose money.' },
+    steps: [
+      { show: ['price'], set: { view: 'farm', price: 100, deal: false }, text: 'It is spring. A farmer will have 100 sacks of tea at harvest, and each costs him 70 coins to grow. Mira can pay up to 130 a sack and still earn a living. Nobody knows the harvest price.' },
+      { show: ['price', 'deal'], text: 'Both of them hate the guessing. So they shake hands today: 100 coins a sack, whatever happens. Tick the box, then move the price again. This is a {hedge}.' },
+      { show: ['price', 'deal'], set: { deal: true, price: 150 }, text: 'A {futures|futures} contract is that handshake, sold on an exchange in standard sizes. Neither side can walk away. That is the difference from an option, where the buyer may simply drop it.' },
+      { show: ['size', 'move'], set: { view: 'bet', size: 2, move: 0 }, text: 'Most people trading futures never want any tea. They put down a small deposit, called {margin}, and bet on the price. With 500 coins you control 2,000 coins of tea. Move the price.' },
+      { show: ['size', 'move'], set: { size: 5, move: -8 }, text: 'Gains and losses are settled every day. If your account drops below the red line you get a {margin call}: pay in more, or be closed out. A fall you would shrug off in the shop is a disaster here.' },
+    ],
+    quiz: [
+      { q: 'The farmer locked in 100 a sack. At harvest the price is 140. What happened to him?', options: ['He lost money', 'He missed a gain, but got exactly what he planned for', 'He can cancel and sell at 140'], right: 1,
+        hint: 'What did it cost him to grow a sack?', why: 'He still makes 30 a sack. He gave up the chance of a high price to be rid of the danger of a low one.' },
+      { q: 'You put down 500 coins and control 5,000 coins of tea. The price falls 10%. What is left of your 500?', options: ['450', '250', 'Nothing'], right: 2,
+        hint: 'What is 10% of 5,000?', why: '10% of 5,000 is 500, which was all you had. A slightly bigger fall and you owe money.' },
+    ],
+  },
+  {
+    id: 'options', depth: 30, spot: [-11, -76], title: 'Options: paying for a choice',
+    guess: { q: 'On the last day the share costs 110, so your right to buy it for 100 is worth 10 coins. What if the share costs 90 instead?', options: ['You owe 10 coins', 'It is worth nothing', 'It is worth 90 coins'], right: 1,
+      go: 'Drag the share price down to 90.', to: { spot: 90, days: 0 },
+      why: 'Nobody needs the right to pay 100 for something that costs 90. You simply do not use it, and all you lose is the small fee.' },
+    steps: [
+      { show: ['spot'], set: { type: 'call', spot: 110, days: 0, vol: 30 }, text: 'An {option} is a paid reservation. For a small fee you get the right, but not the duty, to buy a share for 100 coins later. That fixed price is the {strike}. This kind is a {call|call option}.' },
+      { show: ['spot'], set: { days: 0 }, text: 'The gold ball sits on the last day. Slide the share price. Below 100 the option is worth nothing. Above 100, it is worth the difference.' },
+      { show: ['spot', 'days'], set: { days: 90, spot: 100 }, text: 'Now go back in time. With days left, anything can still happen, so the option is worth more. That extra melts away a little every day, which is called {time decay}.' },
+      { show: ['spot', 'days', 'vol'], text: 'Jumpy shares make options dearer, because a big move is more likely. Drag the jumpiness, or {volatility}, and watch the whole sheet lift.' },
+      { show: ['type', 'spot', 'days', 'vol'], set: { type: 'put', spot: 90, days: 60 }, text: 'Flip it over and you have a {put|put option}: the right to sell at 100. It gains when the price falls. People who own shares use puts like insurance.' },
+    ],
+    quiz: [
+      { q: 'You paid 5 coins for a call with a strike of 100. On the last day the share is at 103. How did you do?', options: ['Made 3 coins', 'Lost 2 coins', 'Lost 5 coins'], right: 1,
+        hint: 'What is the option worth, and what did it cost?', why: 'The option is worth 3 and cost 5. You were right about the direction and still lost 2.' },
+      { q: 'You buy an option. What is the most you can lose?', options: ['The fee you paid', 'The full share price', 'There is no limit'], right: 0,
+        hint: 'It is a right, not a duty.', why: 'If it ends up worthless you simply do not use it. The person who sold it to you carries the bigger risk.' },
+    ],
+  },
+  {
+    id: 'mixing', depth: 35, spot: [12, -68], title: 'Mixing a portfolio',
+    guess: { q: 'Bonds are the calmest of the three. You own nothing but bonds, then swap 10% of them for risky shares. What happens to the ride?', options: ['It gets bumpier', 'It gets a little calmer', 'It stays exactly the same'], right: 1,
+      go: 'Drag the shares to 10% and read the bumpiness.', to: { shares: 10, bonds: 90 },
+      why: 'Bumpiness went from 6.0% to 5.8%, and growth went up. Shares and bonds do not fall at the same time, so their bumps partly cancel out.' },
+    steps: [
+      { show: ['shares'], set: { shares: 0, bonds: 100 }, text: 'A {portfolio} is everything you own, taken together. Each dot here is a different mix of shares, bonds and gold. Further right is a bumpier ride. Higher is more growth.' },
+      { show: ['shares', 'bonds'], set: { shares: 60, bonds: 30 }, text: 'The big gold ball is your mix. Move the sliders, or click any dot to jump to it. Whatever is left over goes into gold.' },
+      { show: ['shares', 'bonds'], set: { shares: 40, bonds: 45 }, text: 'The top left edge of the cloud is the {efficient frontier}. Those mixes give the most growth for their bumpiness. Darker dots get more growth for each unit of bumpiness.' },
+      { show: ['shares', 'bonds'], text: 'A warning: the cloud is built from assumed averages, listed below. The future will not copy them, and in a crisis things that usually move apart can fall together.' },
+    ],
+    quiz: [
+      { q: 'Why can adding risky shares to calm bonds make the mix calmer?', options: ['Shares are secretly safe', 'They do not rise and fall at the same time', 'Bonds stop moving'], right: 1,
+        hint: 'What happens when one zigs while the other zags?', why: 'When one has a bad year the other often does not, so the bumps partly cancel out.' },
+      { q: 'Two mixes grow equally fast, but one is bumpier. Which is usually better?', options: ['The bumpier one', 'The calmer one', 'They are the same'], right: 1,
+        hint: 'What does the extra bumpiness pay you?', why: 'If the growth is the same, the bumps pay you nothing. That mix is not on the frontier.' },
+    ],
+  },
+  {
+    id: 'testing', depth: 40, spot: [34, -76], title: 'Testing a trading rule',
+    guess: { q: 'You try this rule on 200 different markets. In how many does it beat simply buying and holding?', options: ['About 160', 'About 100, like a coin flip', 'About 65'], right: 2,
+      go: 'Press the button and count the green dots.', press: ['many'],
+      why: 'These markets are random, so the rule has nothing to find. And while it waits outside, it misses part of the climb.' },
+    steps: [
+      { show: ['many'], set: { fast: 10, slow: 50, fee: 0 }, text: 'Many traders follow rules. This one is famous: buy when a short {moving average} climbs above a long one, and sell when it drops below. Green cones are buys, red cones are sells. The two piles compare the rule with simply holding.' },
+      { show: ['fast', 'slow', 'newMarket'], text: 'Now change the averages and look for settings that win on this one chart. You will probably find some.' },
+      { show: ['fast', 'slow', 'fee', 'newMarket'], set: { fee: 0.5 }, text: 'Every trade costs something. Raise the fee and watch what happens to rules that trade often.' },
+      { show: ['fast', 'slow', 'fee', 'many'], text: 'Winning on one chart proves nothing. Test your best settings on 200 markets and see how often they really beat holding. A green dot means the rule won, a red dot means holding did.' },
+      { show: ['fast', 'slow', 'fee', 'newMarket', 'many'], text: 'These markets are random, so no rule has a real edge here. Yet if you keep adjusting, you will find settings that look brilliant on one chart. Fooling yourself like this is called {overfitting}.' },
+    ],
+    quiz: [
+      { q: 'A friend tried 500 settings and found one that doubled their money on last year’s chart. What does that show?', options: ['They found a winning rule', 'Very little, one of 500 was bound to look good', 'Last year was easy'], right: 1,
+        hint: 'What if you flipped 500 coins ten times each?', why: 'Try enough settings and one will shine by luck. The real test is data it has never seen.' },
+      { q: 'Why does trading very often usually hurt?', options: ['Every trade costs fees and the spread', 'Shares get tired', 'Brokers block fast traders'], right: 0,
+        hint: 'What happened when you raised the fee?', why: 'Small costs repeat with every trade. A rule must beat them before it earns you anything.' },
+    ],
+  },
+];
+
+/** Has the learner tried what lesson `l` asks them to guess? Moving a control past its target counts too. */
+export const reached = ({ guess, steps }, values, pressed) => (guess.press ? guess.press.includes(pressed)
+  : Object.entries(guess.to).every(([key, target]) => (target - steps[0].set[key]) * (values[key] - target) >= 0));
+
+export const FLOOR = { id: 'floor', depth: 12, spot: [21, -29], title: 'Trading floor' };
+/** What people come for: { name, about, ids }. Every path runs from shallow to deep. */
+export const PATHS = {
+  all: { name: 'All of it', about: 'Every island, from the shore to the deep end.' },
+  daily: { name: 'Everyday', about: 'Pay, savings, insurance and staying clear of scams.', ids: ['inflation', 'budget', 'saving', 'insurance', 'traps', 'forex'] },
+  invest: { name: 'Investing', about: 'How people grow money over many years, and what can go wrong.', ids: ['inflation', 'saving', 'shares', 'baskets', 'mind', 'bonds', 'costs', 'traps', 'mixing'] },
+  trade: { name: 'Trading', about: 'How prices, orders and bets work, and why most traders lose.', ids: ['shares', 'prices', 'orders', 'charts', 'mind', 'costs', 'traps', 'leverage', 'futures', 'options', 'testing'] },
+};
+PATHS.all.ids = LESSONS.map((l) => l.id);
+export const LIFE = { id: 'years', depth: 45, spot: [12, -87], title: 'Twenty years' };
