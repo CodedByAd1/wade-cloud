@@ -5,7 +5,7 @@
   "description": "Learn money, from the shallows to the deep end",
   "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",

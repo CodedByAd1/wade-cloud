@@ -40,7 +40,7 @@ export const PAGES = {
     <ul>
       <li>Progress without an account is deleted a year after your last visit.</li>
       <li>An account and its progress stay until you delete them.</li>
-      <li>Sign-in codes and internet addresses are deleted within two hours.</li>
+      <li>Sign-in codes and internet addresses are deleted within two days.</li>
     </ul>
     <h2>What stays in your browser</h2>
     <p>Your name, your goal, your own numbers, a 20-year game in progress and the sound setting. Wade never sends these to the server. They stay after you sign out, so delete them if you share this device.</p>

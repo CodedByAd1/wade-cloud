@@ -1,7 +1,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import http from 'node:http';
 
 let proc, base, log = '', google, claims;
@@ -15,7 +16,7 @@ before(async () => {
   }).listen(0, '127.0.0.1');
   await new Promise((ok) => google.once('listening', ok));
   proc = spawn(process.execPath, ['server.js'], { cwd: new URL('..', import.meta.url), env: { ...process.env, PORT: 0, DB: ':memory:', SMTP_URL: '',
-    TURSO_DATABASE_URL: process.env.TEST_DATABASE_URL ?? '', TURSO_AUTH_TOKEN: '', // an empty Turso test server, see the README, NODE_ENV: 'test',
+    TURSO_DATABASE_URL: process.env.TEST_DATABASE_URL ?? '', TURSO_AUTH_TOKEN: '', NODE_ENV: 'test', // TEST_DATABASE_URL is an empty Turso test server, see the README
     GOOGLE_CLIENT_ID: 'wade-test', GOOGLE_CLIENT_SECRET: 'test-only', GOOGLE_AUTH_URL: 'http://google.test/auth', GOOGLE_TOKEN_URL: `http://127.0.0.1:${google.address().port}/token` } });
   await new Promise((ok, fail) => {
     proc.stdout.on('data', (d) => { log += d; if (log.includes('running at')) ok(); });
@@ -249,4 +250,15 @@ test('Google sign-in checks who it is talking about', async () => {
   identity(q);
   await back(victim, q);
   assert.equal((await victim('/api/me')).account, null);
+});
+
+test('Vercel gets the same files and the same protection', async () => {
+  const cwd = new URL('..', import.meta.url), read = (file) => readFileSync(new URL(file, cwd)), policy = (await fetch(base + '/')).headers.get('content-security-policy');
+  const sent = JSON.parse(read('vercel.json')).headers.find((h) => h.source === '/(.*)').headers;
+  assert.equal(sent.find((h) => h.key === 'Content-Security-Policy').value, policy, 'copy the policy that server.js sends into vercel.json');
+  execFileSync(process.execPath, ['build.js'], { cwd });
+  const linked = [...(read('public/style.css') + read('public/js/pages.js')).matchAll(/\/vendor\/[\w./-]+/g)].map((m) => m[0]);
+  for (const path of ['/index.html', '/js/main.js', '/vendor/three/build/three.module.js', '/vendor/three/build/three.core.js', '/vendor/three/examples/jsm/loaders/GLTFLoader.js', ...linked]) {
+    assert.ok(Buffer.from(await (await fetch(base + path)).arrayBuffer()).equals(read('dist' + path)), path);
+  }
 });

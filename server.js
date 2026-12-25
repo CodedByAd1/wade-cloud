@@ -22,7 +22,7 @@ if (PRODUCTION && Object.values(SITE).includes(null)) console.warn('Fill in OWNE
 const START_CASH = 1_000_000; // cents, so 10,000 coins
 const FEE = 0.002;
 const MAX_DAY = START_DAY + 2500; // about ten market years; keeps rebuilding the market quick
-const DAY = 86_400_000;
+const HOUR = 3_600_000, DAY = 24 * HOUR;
 const GUEST_DAYS = 365; // how long progress without an account is kept after the last visit
 
 const db = await openDatabase({ url: TURSO, token: process.env.TURSO_AUTH_TOKEN, file: DB });
@@ -89,13 +89,14 @@ const dropOldGuest = () => db.transaction(async () => {
   if (guest) await discard(guest.id);
   return guest;
 });
-/** Delete what has run out. The privacy page promises that this runs every hour. */
+let tidied = 0;
+/** Delete what has run out. The privacy page promises that this happens within two days. */
 async function tidy() {
   await auth.tidy();
   while (await dropOldGuest()); // one at a time, so that no transaction takes long
+  tidied = Date.now();
 }
 await tidy();
-setInterval(() => tidy().catch((err) => console.error('The hourly clean-up failed and will run again in an hour:', err.message)), 3_600_000).unref();
 
 /** Save changes to a learner, with at most one more statement. False when another request changed the learner first. */
 async function save(me, changes, also) {
@@ -322,7 +323,19 @@ function handleFile(req, res, path) {
   (zip ? stream.pipe(createGzip()) : stream).pipe(res);
 }
 
-const server = http.createServer((req, res) => {
+/** Vercel has no clock of its own, so it asks for this once a day. Anyone may ask, because it does nothing when it ran less than an hour ago. */
+async function handleTidy(res) {
+  try {
+    if (Date.now() - tidied > HOUR) await tidy();
+    res.writeHead(204);
+  } catch (err) {
+    console.error(err);
+    res.writeHead(500);
+  }
+  res.end();
+}
+
+export default function handle(req, res) {
   res.setHeader('x-content-type-options', 'nosniff');
   if (PRODUCTION) res.setHeader('strict-transport-security', 'max-age=31536000'); // browsers then refuse to visit without https
   let path, params;
@@ -337,11 +350,16 @@ const server = http.createServer((req, res) => {
   const route = `${req.method} ${path}`;
   if (Object.hasOwn(api, route) || Object.hasOwn(authApi, route)) return handleApi(req, res, route);
   if (route === 'GET /api/google' || route === 'GET /api/google/callback') return handleGoogle(req, res, path, params);
+  if (route === 'GET /api') return handleTidy(res);
   if (path.startsWith('/api/') || !['GET', 'HEAD'].includes(req.method) || path.includes('\0')) {
     res.writeHead(404, { 'content-type': 'application/json' });
     return res.end('{"error":"Not found"}');
   }
   handleFile(req, res, path);
-});
+}
 
-server.listen(PORT, HOST, () => console.log(`Wade is running at http://${HOST}:${server.address().port} and saves to ${TURSO ? 'Turso' : DB}`));
+if (import.meta.main) { // on Vercel, api/index.js imports this file and nothing may listen
+  const server = http.createServer(handle);
+  server.listen(PORT, HOST, () => console.log(`Wade is running at http://${HOST}:${server.address().port} and saves to ${TURSO ? 'Turso' : DB}`));
+  setInterval(() => tidy().catch((err) => console.error('The hourly clean-up failed and will run again in an hour:', err.message)), HOUR).unref();
+}

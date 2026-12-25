@@ -8,11 +8,11 @@ npm start      # http://127.0.0.1:4180
 npm test
 ```
 
-Needs Node 22.13 or newer. `PORT` and `DB` (path of the database file) can be set as environment variables. The rest of the settings are listed in `.env.example`.
+Needs Node 24. `PORT` and `DB` (path of the database file) can be set as environment variables. The rest of the settings are listed in `.env.example`.
 
 ## Outside database
 
-Wade saves in a file, `data/wade.db`, until you give it a database at [Turso](https://turso.tech). Then nothing important is left on the computer that runs Wade, so it can also run on hosts that throw files away.
+Wade saves in a file, `data/wade.db`, until you give it a database at [Turso](https://turso.tech). Then nothing important is left on the computer that runs Wade, so it can also run on hosts that throw files away, like Vercel.
 
 1. Sign up at https://app.turso.tech/signup. The free plan needs no card.
 2. Create a database near the computer that runs Wade, for example in Mumbai (`aws-ap-south-1`). Take the standard kind, not the beta one called "Turso Database".
@@ -24,6 +24,19 @@ The token opens the whole database, so keep it as safe as a password. The databa
 The free plan holds 5 GB, and allows 500 million rows read and 10 million rows written a month (checked in December 2026). Past a limit Turso blocks the database until the next month or a paid plan. It does not send a bill. It can go back one day, so save a copy of your own now and then.
 
 `npm test` uses a file in memory. To run the server tests against Turso's own program, start an empty [libSQL server](https://github.com/tursodatabase/libsql/releases) and run `node --test test/server.test.js` with `TEST_DATABASE_URL` set to its address. Never point it at your real database.
+
+## Put it on Vercel
+
+`vercel.json` and `api/index.js` hold everything that is special about Vercel. Vercel serves the pages, three.js and the fonts from `dist/`, which `build.js` fills, and runs `server.js` in Mumbai for every address under `/api`. Change `regions` when your Turso database is somewhere else.
+
+1. Sign in at https://vercel.com with GitHub, choose to add a new project and import this repository. Leave the build settings as they are.
+2. Before you deploy, add these from your `.env` as environment variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `OWNER_NAME`, `OWNER_COUNTRY`, `CONTACT_EMAIL`, `SMTP_URL`, `MAIL_FROM`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Add `HOSTED_BY` only to change what the privacy page says by itself: "Vercel in India and other countries".
+3. Deploy. Then check in the project's settings, under Environment Variables, that access to System Environment Variables is on. Wade reads its own web address from them. If you turned it on just now, deploy again.
+4. In the Google console, add `https://<your address>/api/google/callback` as an authorised redirect URI.
+
+Leave out `PORT` and `BASE_URL`. Preview releases of other branches use the same database when their environment has the same variables, and Google sign-in only works on the main address.
+
+Vercel asks for `/api` once a day, and Wade then deletes what has run out. When something changes in `public/index.html` or `synth.js`, `npm test` may ask you to copy the new security policy into `vercel.json`.
 
 ## Sign-in
 
@@ -48,7 +61,7 @@ The text is in `public/js/pages.js`. It describes what the code does today, so c
 What the server does by itself:
 
 - Accounts need a ticked box that says "18 or older" and accepts the terms. The date is saved with the account.
-- Every hour it deletes old codes, internet addresses and sessions, and progress without an account after a year without a visit.
+- Every hour, or once a day on Vercel, it deletes old codes, internet addresses and sessions, and progress without an account after a year without a visit.
 - The account page has a button that deletes everything about a learner.
 - Browsers only run Wade's own code, and no other site can show Wade inside its pages.
 
@@ -59,6 +72,7 @@ A new real number in a lesson also needs a source in `public/js/pages.js`.
 | Where | What |
 |---|---|
 | `server.js` | Web server and API |
+| `api/index.js`, `build.js`, `vercel.json` | Only for Vercel: the start of the API, the files it serves and its settings |
 | `lib/db.js` | Opens the database: a file, or Turso |
 | `lib/auth.js` | Emailed codes, Google sign-in and sessions |
 | `lib/market.js` | The made-up companies and their price generator |
