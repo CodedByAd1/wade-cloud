@@ -2,6 +2,8 @@
 
 A 3D website that teaches money from zero, from "why money shrinks" to options and futures. You can use all of it without an account. The companies and the money are made up, and nothing in it is financial advice.
 
+**Try it: https://wade-cloud.vercel.app**
+
 ![A lesson island with stacks of red and green coins that show how one company's year could go](docs/wade.jpg)
 
 - **22 lesson islands.** Each one opens with a guess, which you then check on a 3D model that you can move.

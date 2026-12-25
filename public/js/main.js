@@ -23,7 +23,7 @@ async function api(path, body) {
     res = await fetch(`/api/${path}`, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     data = await res.json();
   } catch {
-    throw new Error('Cannot reach the server. Check that it is running, then try again.');
+    throw new Error('Cannot reach Wade. Check your connection, then try again.');
   }
   if (!res.ok) throw new Error(data.error);
   me = data;
@@ -836,5 +836,6 @@ addEventListener('hashchange', route);
 addEventListener('resize', () => world.room(space()));
 route(true);
 
-api('me').then(() => { if (view?.retry) view.retry(); else if (document.body.classList.contains('map')) { home(); world.room(space()); } },
+const again = () => new Promise((ok) => setTimeout(ok, 1000)).then(() => api('me')); // one lost request would leave the visitor without sign-in and trading
+api('me').catch(again).then(() => { if (view?.retry) view.retry(); else if (document.body.classList.contains('map')) { home(); world.room(space()); } },
   (err) => view?.retry?.(err.message));
