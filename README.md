@@ -45,6 +45,7 @@ The free plan holds 5 GB, and allows 500 million rows read and 10 million rows w
 2. Before you deploy, choose "Import .env" under Environment Variables and pick your `.env`. Then remove `PORT` and `BASE_URL`, which are only for your own computer. `HOSTED_BY` may stay empty: the privacy page then says "Vercel in India and other countries".
 3. Deploy. Then check in the project's settings, under Environment Variables, that access to System Environment Variables is on. Wade reads its own web address from them. If you turned it on just now, deploy again.
 4. In the Google console, add `https://<your address>/api/google/callback` as an authorised redirect URI.
+5. Put your address in the `og:url` and `og:image` tags in `public/index.html`, for the picture that WhatsApp and other apps show with a shared link.
 
 Every push to `main` then goes online by itself. Preview releases of other branches use the same database when their environment has the same variables, and Google sign-in only works on the main address.
 

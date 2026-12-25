@@ -252,6 +252,12 @@ test('Google sign-in checks who it is talking about', async () => {
   assert.equal((await victim('/api/me')).account, null);
 });
 
+test('a shared link has a picture that WhatsApp accepts', async () => {
+  const picture = /og:image" content="([^"]+)"/.exec(await (await fetch(base + '/')).text())[1], res = await fetch(base + new URL(picture).pathname);
+  assert.equal(res.headers.get('content-type'), 'image/jpeg');
+  assert.ok((await res.arrayBuffer()).byteLength < 300_000); // WhatsApp leaves out pictures that are too heavy
+});
+
 test('Vercel gets the same files and the same protection', async () => {
   const cwd = new URL('..', import.meta.url), read = (file) => readFileSync(new URL(file, cwd)), policy = (await fetch(base + '/')).headers.get('content-security-policy');
   const sent = JSON.parse(read('vercel.json')).headers.find((h) => h.source === '/(.*)').headers;
