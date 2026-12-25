@@ -1,6 +1,16 @@
 # Wade
 
-A 3D website that teaches money from zero. 22 lesson islands run from "why money shrinks" to options, futures and strategy testing. Under each island is a dive with three puzzles that open treasure chests. There is also a practice trading floor, a word list, short reviews of the questions people missed, and a 20-year money game that uses every island. People can pick a learning path and try the ideas on their own numbers. Those settings stay in their browser.
+A 3D website that teaches money from zero, from "why money shrinks" to options and futures. You can use all of it without an account. The companies and the money are made up, and nothing in it is financial advice.
+
+![A lesson island with stacks of red and green coins that show how one company's year could go](docs/wade.jpg)
+
+- **22 lesson islands.** Each one opens with a guess, which you then check on a 3D model that you can move.
+- **A dive under every island,** with three puzzles that open treasure chests.
+- **A practice trading floor** with six made-up companies and pretend money.
+- **A 20-year money game** that uses every island.
+- **Short reviews** of the questions you missed, a word list, and learning paths for everyday money, investing and trading.
+
+## Run it on your computer
 
 ```
 npm install
@@ -30,11 +40,11 @@ The free plan holds 5 GB, and allows 500 million rows read and 10 million rows w
 `vercel.json` and `api/index.js` hold everything that is special about Vercel. Vercel serves the pages, three.js and the fonts from `dist/`, which `build.js` fills, and runs `server.js` in Mumbai for every address under `/api`. Change `regions` when your Turso database is somewhere else.
 
 1. Sign in at https://vercel.com with GitHub, choose to add a new project and import this repository. Leave the build settings as they are.
-2. Before you deploy, add these from your `.env` as environment variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `OWNER_NAME`, `OWNER_COUNTRY`, `CONTACT_EMAIL`, `SMTP_URL`, `MAIL_FROM`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Add `HOSTED_BY` only to change what the privacy page says by itself: "Vercel in India and other countries".
+2. Before you deploy, choose "Import .env" under Environment Variables and pick your `.env`. Then remove `PORT` and `BASE_URL`, which are only for your own computer. `HOSTED_BY` may stay empty: the privacy page then says "Vercel in India and other countries".
 3. Deploy. Then check in the project's settings, under Environment Variables, that access to System Environment Variables is on. Wade reads its own web address from them. If you turned it on just now, deploy again.
 4. In the Google console, add `https://<your address>/api/google/callback` as an authorised redirect URI.
 
-Leave out `PORT` and `BASE_URL`. Preview releases of other branches use the same database when their environment has the same variables, and Google sign-in only works on the main address.
+Every push to `main` then goes online by itself. Preview releases of other branches use the same database when their environment has the same variables, and Google sign-in only works on the main address.
 
 Vercel asks for `/api` once a day, and Wade then deletes what has run out. When something changes in `public/index.html` or `synth.js`, `npm test` may ask you to copy the new security policy into `vercel.json`.
 
